@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Lovers' Game 💕</title>
+<style>
+  /* ===== THEME: change colors here ===== */
+  :root{
+    --pink:#ff6f91; --red:#d7263d; --gold:#f2c46d; --cream:#fff6f0;
+    --ink:#4a1d2b; --soft:#ffe3ea; --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Georgia,"Times New Roman",serif;color:var(--ink);min-height:100vh;
+    background:linear-gradient(160deg,#ffd6e0 0%,#ffeede 50%,#fff3d6 100%);}
+  .wrap{max-width:480px;margin:0 auto;padding:12px 14px 40px}
+  h1{font-size:2rem;text-align:center;color:var(--red);margin:18px 0 4px}
+  h2{font-size:1.4rem;color:var(--red);text-align:center;margin-bottom:10px}
+  p.sub{text-align:center;margin-bottom:14px;opacity:.85}
+  .card{background:#fff;border-radius:var(--radius);padding:20px;margin:14px 0;
+    box-shadow:0 10px 30px -12px rgba(215,38,61,.35)}
+  input,textarea{width:100%;font:inherit;font-size:1.1rem;padding:14px;border-radius:16px;
+    border:2px solid var(--soft);margin:6px 0 12px;background:var(--cream)}
+  input:focus,textarea:focus{outline:none;border-color:var(--pink)}
+  .btn{display:block;width:100%;font:inherit;font-size:1.15rem;font-weight:bold;border:0;
+    border-radius:18px;padding:16px;margin:8px 0;cursor:pointer;color:#fff;
+    background:linear-gradient(135deg,var(--pink),var(--red));box-shadow:0 6px 16px -6px var(--red)}
+  .btn:active{transform:scale(.97)}
+  .btn.gold{background:linear-gradient(135deg,var(--gold),#e09b3d);color:var(--ink)}
+  .btn.ghost{background:var(--soft);color:var(--red);box-shadow:none}
+  .row{display:flex;gap:10px}.row .btn{flex:1}
+  .prize{text-align:center;background:var(--gold);color:var(--ink);border-radius:999px;
+    padding:8px 14px;font-weight:bold;margin:8px auto;display:inline-block}
+  .center{text-align:center}
+  /* Scoreboard */
+  #score{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--red),var(--pink));
+    color:#fff;border-radius:0 0 var(--radius) var(--radius);padding:10px 14px;
+    display:none;align-items:center;justify-content:space-between;box-shadow:0 6px 18px -8px var(--red)}
+  #score .p{text-align:center;flex:1}#score .n{font-size:.95rem}
+  #score .g{font-size:1.8rem;font-weight:bold}
+  #score .r{font-size:.8rem;background:rgba(255,255,255,.2);padding:6px 10px;border-radius:999px;text-align:center}
+  #score .p.turn .n::after{content:" ●";color:var(--gold)}
+  /* Tic-tac-toe */
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+  .cell{aspect-ratio:1;border:0;border-radius:18px;background:var(--soft);font-size:2.6rem;cursor:pointer}
+  .question{font-size:1.35rem;text-align:center;margin:10px 0 16px}
+  .dare{font-size:1.4rem;text-align:center;padding:26px 10px;background:var(--cream);
+    border:2px dashed var(--gold);border-radius:var(--radius);margin:12px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+  .chip{font:inherit;border:2px solid var(--pink);background:#fff;color:var(--red);
+    padding:10px 14px;border-radius:999px;cursor:pointer;font-size:1rem}
+  .chip.on{background:var(--pink);color:#fff}
+  /* Goal flash + confetti */
+  #flash{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    pointer-events:none;z-index:20}
+  #flash span{font-size:4.5rem;font-weight:bold;color:var(--gold);
+    text-shadow:0 0 20px var(--red),0 4px 0 var(--red);animation:pop 1.2s ease-out forwards}
+  @keyframes pop{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.2);opacity:1}
+    80%{transform:scale(1);opacity:1}100%{transform:scale(1.4);opacity:0}}
+  .confetti{position:fixed;top:-20px;font-size:1.4rem;z-index:19;pointer-events:none;
+    animation:fall 1.8s linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+</style>
+</head>
+<body>
+<div id="score">
+  <div class="p" id="s1"><div class="n" id="n1"></div><div class="g" id="g1">0</div></div>
+  <div class="r" id="roundLabel">Round 1</div>
+  <div class="p" id="s2"><div class="n" id="n2"></div><div class="g" id="g2">0</div></div>
+</div>
+<div class="wrap" id="app"></div>
+<div id="flash"><span>GOAL!</span></div>
+
+<script>
+/* =========================================================
+   ✏️  EDIT YOUR CONTENT HERE
+   Add as many questions / dares / date ideas as you like.
+   ========================================================= */
+
+// Round 1 – questions. "{other}" is replaced with the partner's name.
+const QUIZ_QUESTIONS = [
+  "What is {other}'s favorite food?",
+  "Where was your first date with {other}?",
+  "What pet name does {other} love being called?",
+  "What is {other}'s dream trip?",
+  "What is {other}'s favorite song right now?",
+  "What makes {other} laugh the most?",
+];
+const QUESTIONS_PER_PLAYER = 3; // how many questions each player gets
+
+// Round 3 – dares. "{other}" is replaced with the partner's name.
+const DARES = [
+  "Give {other} three sincere compliments 💬",
+  "Hug {other} for 10 seconds 🤗",
+  "Sing one line of a love song to {other} 🎤",
+  "Tell {other} the moment you knew you liked them 💘",
+  "Do your best slow-dance with {other} for 15 seconds 💃",
+  "Write {other}'s name in the air with your nose 👃",
+  "Give {other} a forehead kiss 😘",
+  "Say 'I love you' to {other} in a funny accent 🤪",
+];
+const DARES_PER_PLAYER = 2;
+
+// Winner screen date ideas
+const DATE_IDEAS = ["🍝 Dinner", "🎬 Movie", "🧺 Picnic", "🌊 Beach walk", "🎁 Surprise me"];
+
+/* ========================= GAME STATE ========================= */
+const state = { names: ["", ""], goals: [0, 0], turn: 0 };
+const app = document.getElementById("app");
+
+// Small helpers
+const $ = (id) => document.getElementById(id);
+const other = (p) => 1 - p;
+const fill = (text, p) => text.replaceAll("{other}", state.names[other(p)]);
+const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ======================= SCOREBOARD ======================= */
+function updateScore(round, turn) {
+  $("score").style.display = "flex";
+  $("n1").textContent = state.names[0];
+  $("n2").textContent = state.names[1];
+  $("g1").textContent = state.goals[0];
+  $("g2").textContent = state.goals[1];
+  if (round) $("roundLabel").textContent = round;
+  $("s1").classList.toggle("turn", turn === 0);
+  $("s2").classList.toggle("turn", turn === 1);
+}
+
+// Add goals to a player + celebrate
+function scoreGoal(p, amount = 1) {
+  state.goals[p] += amount;
+  updateScore(null, state.turn);
+  celebrate();
+}
+
+function celebrate() {
+  const f = $("flash");
+  f.style.display = "flex";
+  f.innerHTML = "<span>GOAL!</span>"; // restart animation
+  setTimeout(() => (f.style.display = "none"), 1200);
+  const bits = ["💖", "💕", "✨", "🌹", "💛"];
+  for (let i = 0; i < 24; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.textContent = bits[i % bits.length];
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.animationDelay = Math.random() * 0.4 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2400);
+  }
+}
+
+/* ======================= START SCREEN ======================= */
+function startScreen() {
+  $("score").style.display = "none";
+  app.innerHTML = `
+    <h1>💕 Lovers' Game 💕</h1>
+    <p class="sub">3 rounds. Lots of love. One winner.</p>
+    <div class="center"><span class="prize">🏆 Winner plans the date</span></div>
+    <div class="card">
+      <label>Player 1</label><input id="p1" placeholder="e.g. Janet" maxlength="16">
+      <label>Player 2</label><input id="p2" placeholder="e.g. Prince" maxlength="16">
+      <button class="btn" id="go">Let's play ❤️</button>
+    </div>`;
+  $("go").onclick = () => {
+    state.names = [$("p1").value.trim() || "Player 1", $("p2").value.trim() || "Player 2"];
+    state.goals = [0, 0];
+    roundIntro("Round 1 – Love Quiz 💭", "Answer questions about each other. Your partner judges!", quizRound);
+  };
+}
+
+// Generic intro card shown before each round
+function roundIntro(title, desc, next) {
+  updateScore(title.split(" –")[0], null);
+  app.innerHTML = `
+    <div class="card center">
+      <h2>${title}</h2><p class="sub">${desc}</p>
+      <p class="sub"><b>${esc(state.names[0])}</b> vs <b>${esc(state.names[1])}</b></p>
+      <button class="btn" id="next">Start</button>
+    </div>`;
+  $("next").onclick = next;
+}
+
+/* ===================== ROUND 1: LOVE QUIZ ===================== */
+function quizRound() {
+  // Build the turn list: alternating players, each with their own questions
+  const qs = shuffle(QUIZ_QUESTIONS);
+  const turns = [];
+  for (let i = 0; i < QUESTIONS_PER_PLAYER; i++) {
+    turns.push({ p: 0, q: qs[(i * 2) % qs.length] });
+    turns.push({ p: 1, q: qs[(i * 2 + 1) % qs.length] });
+  }
+  let i = 0;
+  const show = () => {
+    if (i >= turns.length) return roundIntro("Round 2 – Tic-Tac-Toe ❌⭕", "Win = 2 goals. Draw = 1 goal each.", () => ticTacToe(false));
+    const { p, q } = turns[i];
+    state.turn = p;
+    updateScore("Round 1", p);
+    app.innerHTML = `
+      <div class="card">
+        <p class="center">Question ${i + 1} of ${turns.length}</p>
+        <h2>${esc(state.names[p])}, answer out loud:</h2>
+        <p class="question">${esc(fill(q, p))}</p>
+        <p class="center sub">${esc(state.names[other(p)])}, was it right?</p>
+        <div class="row">
+          <button class="btn" id="yes">✅ Right</button>
+          <button class="btn ghost" id="no">❌ Wrong</button>
+        </div>
+      </div>`;
+    $("yes").onclick = () => { scoreGoal(p); i++; setTimeout(show, 900); };
+    $("no").onclick = () => { i++; show(); };
+  };
+  show();
+}
+
+/* ===================== ROUND 2: TIC-TAC-TOE ===================== */
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const MARKS = ["❤️", "💛"]; // Player 1 / Player 2 marks
+
+// suddenDeath = true for the tie-breaker (winner takes all, draws replay)
+function ticTacToe(suddenDeath) {
+  const board = Array(9).fill(null);
+  let p = Math.random() < 0.5 ? 0 : 1; // random starter
+  let over = false;
+  const label = suddenDeath ? "Sudden Death" : "Round 2";
+
+  const render = (msg) => {
+    state.turn = over ? null : p;
+    updateScore(label, state.turn);
+    app.innerHTML = `
+      <div class="card">
+        <h2>${suddenDeath ? "⚡ Sudden Death!" : "Tic-Tac-Toe"}</h2>
+        <p class="center">${msg || `${esc(state.names[p])}'s turn ${MARKS[p]}`}</p>
+        <div class="board">${board.map((c, k) => `<button class="cell" data-k="${k}">${c === null ? "" : MARKS[c]}</button>`).join("")}</div>
+        <div id="after"></div>
+      </div>`;
+    if (!over) app.querySelectorAll(".cell").forEach((b) => (b.onclick = () => play(+b.dataset.k)));
+  };
+
+  const play = (k) => {
+    if (board[k] !== null) return;
+    board[k] = p;
+    const won = LINES.some((l) => l.every((x) => board[x] === p));
+    if (won) {
+      over = true;
+      render(`🎉 ${esc(state.names[p])} wins the board!`);
+      scoreGoal(p, suddenDeath ? 1 : 2);
+      return nextBtn(suddenDeath ? winnerScreen : dareIntro);
+    }
+    if (board.every((c) => c !== null)) {
+      over = true;
+      if (suddenDeath) { render("Draw! Play again…"); return nextBtn(() => ticTacToe(true), "Replay"); }
+      render("It's a draw! 1 goal each 💞");
+      state.goals[0]++; state.goals[1]++; updateScore(label, null); celebrate();
+      return nextBtn(dareIntro);
+    }
+    p = other(p);
+    render();
+  };
+
+  const nextBtn = (fn, text = "Next ➜") => {
+    $("after").innerHTML = `<button class="btn gold" id="nx">${text}</button>`;
+    $("nx").onclick = fn;
+  };
+  render();
+}
+
+const dareIntro = () => roundIntro("Round 3 – Dare Cards 🃏", "Draw a dare. Do it = 1 goal!", dareRound);
+
+/* ===================== ROUND 3: DARE CARDS ===================== */
+function dareRound() {
+  const deck = shuffle(DARES);
+  const total = DARES_PER_PLAYER * 2;
+  let i = 0;
+  const show = () => {
+    if (i >= total) return finish();
+    const p = i % 2;
+    state.turn = p;
+    updateScore("Round 3", p);
+    app.innerHTML = `
+      <div class="card">
+        <p class="center">Card ${i + 1} of ${total}</p>
+        <h2>${esc(state.names[p])}, draw a card!</h2>
+        <div class="dare" id="dare">🂠 Tap to draw</div>
+        <div id="acts"></div>
+      </div>`;
+    $("dare").onclick = () => {
+      $("dare").textContent = fill(deck[i % deck.length], p);
+      $("dare").onclick = null;
+      $("acts").innerHTML = `<div class="row">
+        <button class="btn" id="done">💖 Done!</button>
+        <button class="btn ghost" id="skip">Skip</button></div>`;
+      $("done").onclick = () => { scoreGoal(p); i++; setTimeout(show, 900); };
+      $("skip").onclick = () => { i++; show(); };
+    };
+  };
+  show();
+}
+
+/* ======================= WINNING ======================= */
+function finish() {
+  const [a, b] = state.goals;
+  if (a === b) return roundIntro("Sudden Death ⚡", "It's a tie! One tic-tac-toe game decides it all.", () => ticTacToe(true));
+  winnerScreen();
+}
+
+function winnerScreen() {
+  const w = state.goals[0] > state.goals[1] ? 0 : 1;
+  updateScore("Final", null);
+  celebrate();
+  app.innerHTML = `
+    <div class="card center">
+      <h1>🏆 ${esc(state.names[w])} wins!</h1>
+      <p class="sub">Time to choose the date 💌</p>
+      <div class="chips">${DATE_IDEAS.map((d) => `<button class="chip">${d}</button>`).join("")}</div>
+      <textarea id="own" rows="2" placeholder="Or write your own idea…"></textarea>
+      <div id="chosen" class="question"></div>
+      <button class="btn gold" id="lock">Lock it in 🔒</button>
+      <button class="btn" id="again">Play again 🔁</button>
+    </div>`;
+  let pick = "";
+  app.querySelectorAll(".chip").forEach((c) => (c.onclick = () => {
+    app.querySelectorAll(".chip").forEach((x) => x.classList.remove("on"));
+    c.classList.add("on"); pick = c.textContent;
+  }));
+  $("lock").onclick = () => {
+    const idea = $("own").value.trim() || pick;
+    $("chosen").textContent = idea ? `Date plan: ${idea} 💕` : "Pick an idea first!";
+  };
+  $("again").onclick = () => {
+    state.goals = [0, 0]; // reset scores, keep names
+    roundIntro("Round 1 – Love Quiz 💭", "Answer questions about each other. Your partner judges!", quizRound);
+  };
+}
+
+startScreen();
+</script>
+</body>
+</html>

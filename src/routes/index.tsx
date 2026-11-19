@@ -1,23 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Lovers' Game – Play together" },
+      { name: "description", content: "A sweet two-player couples game: quiz, tic-tac-toe and dares. Winner plans the date." },
+      { property: "og:title", content: "Lovers' Game – Play together" },
+      { property: "og:description", content: "Quiz, tic-tac-toe and dares for couples. Winner plans the date." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+// The whole game lives in one self-contained file: public/lovers-game.html
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  return <iframe src="/lovers-game.html" title="Lovers' Game" className="fixed inset-0 h-full w-full border-0" />;
 }
