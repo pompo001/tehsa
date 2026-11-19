@@ -39,6 +39,14 @@
   #score .p{text-align:center;flex:1}#score .n{font-size:.95rem}
   #score .g{font-size:1.8rem;font-weight:bold}
   #score .r{font-size:.8rem;background:rgba(255,255,255,.2);padding:6px 10px;border-radius:999px;text-align:center}
+  /* Goal bars: fill with color as a player scores */
+  .bar{height:10px;background:rgba(255,255,255,.3);border-radius:999px;overflow:hidden;margin:4px 8px 0}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;transition:width .8s ease;
+    background:linear-gradient(90deg,var(--gold),#fff1c9)}
+  .bar.lead i{animation:glow 1.2s ease-in-out infinite alternate}
+  @keyframes glow{to{filter:brightness(1.3);box-shadow:0 0 10px var(--gold)}}
+  .cell.win{background:linear-gradient(135deg,var(--gold),var(--pink));animation:pulse .6s ease 3}
+  @keyframes pulse{50%{transform:scale(1.1)}}
   #score .p.turn .n::after{content:" ●";color:var(--gold)}
   /* Tic-tac-toe */
   .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
@@ -64,9 +72,9 @@
 </head>
 <body>
 <div id="score">
-  <div class="p" id="s1"><div class="n" id="n1"></div><div class="g" id="g1">0</div></div>
+  <div class="p" id="s1"><div class="n" id="n1"></div><div class="g" id="g1">0</div><div class="bar" id="b1"><i></i></div></div>
   <div class="r" id="roundLabel">Round 1</div>
-  <div class="p" id="s2"><div class="n" id="n2"></div><div class="g" id="g2">0</div></div>
+  <div class="p" id="s2"><div class="n" id="n2"></div><div class="g" id="g2">0</div><div class="bar" id="b2"><i></i></div></div>
 </div>
 <div class="wrap" id="app"></div>
 <div id="flash"><span>GOAL!</span></div>
@@ -122,6 +130,13 @@ function updateScore(round, turn) {
   $("n2").textContent = state.names[1];
   $("g1").textContent = state.goals[0];
   $("g2").textContent = state.goals[1];
+  // Bars fill toward the max goals possible in a normal game
+  const max = QUESTIONS_PER_PLAYER + 2 + DARES_PER_PLAYER;
+  [0, 1].forEach((k) => {
+    const bar = $("b" + (k + 1));
+    bar.firstChild.style.width = Math.min(100, (state.goals[k] / max) * 100) + "%";
+    bar.classList.toggle("lead", state.goals[k] > state.goals[1 - k]);
+  });
   if (round) $("roundLabel").textContent = round;
   $("s1").classList.toggle("turn", turn === 0);
   $("s2").classList.toggle("turn", turn === 1);
@@ -250,10 +265,11 @@ function ticTacToe(suddenDeath) {
   const play = (k) => {
     if (board[k] !== null) return;
     board[k] = p;
-    const won = LINES.some((l) => l.every((x) => board[x] === p));
-    if (won) {
+    const line = LINES.find((l) => l.every((x) => board[x] === p));
+    if (line) {
       over = true;
       render(`🎉 ${esc(state.names[p])} wins the board!`);
+      line.forEach((x) => app.querySelector(`[data-k="${x}"]`).classList.add("win")); // color the winning line
       scoreGoal(p, suddenDeath ? 1 : 2);
       return nextBtn(suddenDeath ? winnerScreen : dareIntro);
     }
