@@ -193,7 +193,7 @@ function quizRound() {
   }
   let i = 0;
   const show = () => {
-    if (i >= turns.length) return roundIntro("Round 2 – Tic-Tac-Toe ❌⭕", "Win = 2 goals. Draw = 1 goal each.", () => ticTacToe(false));
+    if (i >= turns.length) return gamePicker();
     const { p, q } = turns[i];
     state.turn = p;
     updateScore("Round 1", p);
@@ -202,12 +202,21 @@ function quizRound() {
         <p class="center">Question ${i + 1} of ${turns.length}</p>
         <h2>${esc(state.names[p])}, answer out loud:</h2>
         <p class="question">${esc(fill(q, p))}</p>
+        <textarea id="ans" rows="2" placeholder="Type your answer here…"></textarea>
+        <button class="btn gold" id="submit">Submit answer ✍️</button>
+        <div id="judge" style="display:none">
         <p class="center sub">${esc(state.names[other(p)])}, was it right?</p>
         <div class="row">
           <button class="btn" id="yes">✅ Right</button>
           <button class="btn ghost" id="no">❌ Wrong</button>
-        </div>
+        </div></div>
       </div>`;
+    $("submit").onclick = () => {
+      const a = $("ans").value.trim();
+      if (!a) return $("ans").focus();
+      $("ans").disabled = true; $("submit").style.display = "none";
+      $("judge").style.display = "block";
+    };
     $("yes").onclick = () => { scoreGoal(p); i++; setTimeout(show, 900); };
     $("no").onclick = () => { i++; show(); };
   };
@@ -264,6 +273,77 @@ function ticTacToe(suddenDeath) {
     $("nx").onclick = fn;
   };
   render();
+}
+
+/* ===================== ROUND 2: GAME PICKER =====================
+   Add a new game: write a function(onDone) and add it to this list. */
+const ROUND2_GAMES = [
+  { name: "❌⭕ Tic-Tac-Toe", play: () => ticTacToe(false) },
+  { name: "✊✋✌️ Rock Paper Scissors", play: () => rps() },
+  { name: "🔢 Guess the Number", play: () => guessNumber() },
+];
+function gamePicker() {
+  updateScore("Round 2", null);
+  app.innerHTML = `<div class="card center"><h2>Round 2 – Choose a game 🎮</h2>
+    <p class="sub">Win = 2 goals. Draw = 1 goal each.</p>
+    ${ROUND2_GAMES.map((g, k) => `<button class="btn ${k % 2 ? "gold" : ""}" data-k="${k}">${g.name}</button>`).join("")}</div>`;
+  app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => ROUND2_GAMES[+b.dataset.k].play()));
+}
+// Shared ending for round 2 games: w = winner index or null for draw
+function round2End(w, msg) {
+  if (w === null) { state.goals[0]++; state.goals[1]++; updateScore("Round 2", null); celebrate(); }
+  else scoreGoal(w, 2);
+  app.innerHTML = `<div class="card center"><h2>${msg}</h2><button class="btn gold" id="nx">Next ➜</button></div>`;
+  $("nx").onclick = dareIntro;
+}
+
+// Rock Paper Scissors – best of 3, picks are hidden (pass the phone)
+function rps() {
+  const OPT = ["✊", "✋", "✌️"], wins = [0, 0];
+  let pick = [], p = 0, roundNo = 1, log = "";
+  const ask = () => {
+    updateScore("Round 2", p);
+    app.innerHTML = `<div class="card center"><h2>Rock Paper Scissors</h2>
+      <p class="sub">Best of 3 · Game ${roundNo} · ${esc(state.names[0])} ${wins[0]} – ${wins[1]} ${esc(state.names[1])}</p>
+      <p>${log}</p><p class="question">${esc(state.names[p])}, pick secretly 🤫</p>
+      <div class="row">${OPT.map((o, k) => `<button class="btn" data-k="${k}" style="font-size:2rem">${o}</button>`).join("")}</div></div>`;
+    app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => {
+      pick[p] = +b.dataset.k;
+      if (p === 0) { p = 1; return ask(); }
+      const [a, c] = pick, d = (a - c + 3) % 3;
+      if (d === 0) log = `${OPT[a]} vs ${OPT[c]} – tie!`;
+      else { const w = d === 1 ? 0 : 1; wins[w]++; log = `${OPT[a]} vs ${OPT[c]} – ${esc(state.names[w])} takes it!`; }
+      roundNo++; p = 0;
+      if (wins[0] === 2 || wins[1] === 2) return round2End(wins[0] === 2 ? 0 : 1, `🎉 ${esc(state.names[wins[0] === 2 ? 0 : 1])} wins RPS! ${log}`);
+      if (roundNo > 5) return round2End(wins[0] === wins[1] ? null : wins[0] > wins[1] ? 0 : 1, "Game over!");
+      ask();
+    }));
+  };
+  ask();
+}
+
+// Guess the Number – closest to a secret number 1–20 wins
+function guessNumber() {
+  const secret = 1 + Math.floor(Math.random() * 20), g = [];
+  const ask = (p) => {
+    updateScore("Round 2", p);
+    app.innerHTML = `<div class="card center"><h2>Guess the Number</h2>
+      <p class="sub">I'm thinking of a number from 1 to 20. Closest wins!</p>
+      <p class="question">${esc(state.names[p])}, your guess (secret 🤫)</p>
+      <input id="num" type="number" min="1" max="20" inputmode="numeric">
+      <button class="btn" id="ok">Lock guess</button></div>`;
+    $("ok").onclick = () => {
+      const v = parseInt($("num").value);
+      if (!(v >= 1 && v <= 20)) return $("num").focus();
+      g[p] = v;
+      if (p === 0) return ask(1);
+      const d0 = Math.abs(g[0] - secret), d1 = Math.abs(g[1] - secret);
+      const info = `Number was ${secret}. ${esc(state.names[0])}: ${g[0]}, ${esc(state.names[1])}: ${g[1]}.`;
+      if (d0 === d1) round2End(null, `Draw! ${info}`);
+      else { const w = d0 < d1 ? 0 : 1; round2End(w, `🎉 ${esc(state.names[w])} wins! ${info}`); }
+    };
+  };
+  ask(0);
 }
 
 const dareIntro = () => roundIntro("Round 3 – Dare Cards 🃏", "Draw a dare. Do it = 1 goal!", dareRound);
