@@ -47,6 +47,12 @@
   @keyframes glow{to{filter:brightness(1.3);box-shadow:0 0 10px var(--gold)}}
   .cell.win{background:linear-gradient(135deg,var(--gold),var(--pink));animation:pulse .6s ease 3}
   @keyframes pulse{50%{transform:scale(1.1)}}
+  /* Winner screen: color rises from the bottom to fill the screen */
+  .winfill{position:fixed;inset:0;z-index:-1;transform:translateY(100%);
+    animation:rise 1.6s ease-out forwards}
+  .winfill.p0{background:linear-gradient(0deg,var(--red),var(--pink))}
+  .winfill.p1{background:linear-gradient(0deg,#e09b3d,var(--gold))}
+  @keyframes rise{to{transform:translateY(0)}}
   #score .p.turn .n::after{content:" ●";color:var(--gold)}
   /* Tic-tac-toe */
   .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
@@ -405,6 +411,11 @@ function winnerScreen() {
   const w = state.goals[0] > state.goals[1] ? 0 : 1;
   updateScore("Final", null);
   celebrate();
+  // Fill the whole screen with the winner's color (Player 1 = pink, Player 2 = gold)
+  document.querySelectorAll(".winfill").forEach((e) => e.remove());
+  const fillEl = document.createElement("div");
+  fillEl.className = "winfill p" + w;
+  document.body.appendChild(fillEl);
   app.innerHTML = `
     <div class="card center">
       <h1>🏆 ${esc(state.names[w])} wins!</h1>
@@ -426,6 +437,7 @@ function winnerScreen() {
   };
   $("again").onclick = () => {
     state.goals = [0, 0]; // reset scores, keep names
+    document.querySelectorAll(".winfill").forEach((e) => e.remove());
     roundIntro("Round 1 – Love Quiz 💭", "Answer questions about each other. Your partner judges!", quizRound);
   };
 }
