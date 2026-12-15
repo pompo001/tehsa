@@ -6,4 +6,6 @@
 - [ ] Build member post interactions and the private admin dashboard.
 - [ ] Add post/banner/Instagram management and super-admin role controls.
 - [ ] Add concrete authorization tests and verify the main flows on a phone-sized screen.
-- [ ] Configure the first super admin and real membership fee details when supplied.
+- [ ] Bootstrap smartprince725@gmail.com as super admin only after that email is verified.
+- [ ] Add the supplied TZS 5,000 membership fee banner; pay bill/phone and instructions are still needed.
+- [ ] Finish post, banner, Instagram and comment management screens and end-to-end verification.

@@ -2,6 +2,8 @@ import { CalendarDays, Clock3, ExternalLink, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Banner, Post } from "@/lib/tehsa";
+
+export type PublicPost = Omit<Post, "author_id" | "updated_at">;
 import { formatDate } from "@/lib/tehsa";
 
 export const postTypeLabels = { news: "News", event: "Event", opportunity: "Opportunity" } as const;
@@ -48,7 +50,7 @@ export function NoticeBanner({ banner }: { banner: Banner }) {
   );
 }
 
-export function PublicPostCard({ post, featured = false }: { post: Post; featured?: boolean }) {
+export function PublicPostCard({ post, featured = false }: { post: PublicPost; featured?: boolean }) {
   return (
     <article className={`surface-card overflow-hidden ${featured ? "md:grid md:grid-cols-[1.1fr_1fr]" : "flex h-full flex-col"}`}>
       {post.poster_url && (

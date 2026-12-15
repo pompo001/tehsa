@@ -52,6 +52,6 @@ export const getAdminDashboard = createServerFn({ method: "GET" })
       posts: posts.data,
       banners: banners.data,
       instagramPosts: instagramPosts.data,
-      currentRoles: currentRoles.data.map((row) => row.role),
+      currentRoles: (currentRoles.data ?? []).map((row) => row.role),
     };
   });
