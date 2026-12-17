@@ -8,6 +8,13 @@
       "when": 1797334441771,
       "tag": "0000_create_tehsa_member_portal",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797513721235,
+      "tag": "0001_complete_tehsa_access_and_reactions",
+      "breakpoints": true
     }
   ]
 }

@@ -294,6 +294,14 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_approved_member: { Args: { _user_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
+      post_reaction_counts: {
+        Args: { _post_ids: string[] }
+        Returns: {
+          comments_count: number
+          likes_count: number
+          post_id: string
+        }[]
+      }
       review_member: {
         Args: {
           _member_id: string

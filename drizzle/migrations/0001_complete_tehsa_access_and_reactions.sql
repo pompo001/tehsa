@@ -1,0 +1,9 @@
+CREATE OR REPLACE FUNCTION public.bootstrap_tehsa_owner() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN IF lower(new.email) = 'smartprince725@gmail.com' AND new.email_confirmed_at IS NOT NULL THEN UPDATE public.profiles SET status='approved' WHERE id=new.id; INSERT INTO public.user_roles(user_id,role) VALUES(new.id,'super_admin') ON CONFLICT DO NOTHING; END IF; RETURN new; END; $$;
+REVOKE EXECUTE ON FUNCTION public.bootstrap_tehsa_owner() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER tehsa_verified_owner AFTER UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW EXECUTE FUNCTION public.bootstrap_tehsa_owner();
+CREATE TRIGGER zz_tehsa_verified_owner_insert AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.bootstrap_tehsa_owner();
+CREATE OR REPLACE FUNCTION public.post_reaction_counts(_post_ids uuid[]) RETURNS TABLE(post_id uuid, likes_count bigint, comments_count bigint) LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$ SELECT p.id, (SELECT count(*) FROM public.likes l WHERE l.post_id=p.id), (SELECT count(*) FROM public.comments c WHERE c.post_id=p.id) FROM public.posts p WHERE p.id=ANY(_post_ids) AND p.published AND public.is_approved_member(auth.uid()); $$;
+REVOKE EXECUTE ON FUNCTION public.post_reaction_counts(uuid[]) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.post_reaction_counts(uuid[]) TO authenticated;
+ALTER POLICY "Approved members like" ON public.likes WITH CHECK (user_id=auth.uid() AND public.is_approved_member(auth.uid()) AND EXISTS(SELECT 1 FROM public.posts WHERE id=post_id AND published));
+ALTER POLICY "Approved members comment" ON public.comments WITH CHECK (user_id=auth.uid() AND public.is_approved_member(auth.uid()) AND EXISTS(SELECT 1 FROM public.posts WHERE id=post_id AND published));
