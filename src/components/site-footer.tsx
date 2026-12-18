@@ -17,6 +17,7 @@ export function SiteFooter() {
           <div className="mt-4 grid gap-3 text-sm text-primary-foreground/80">
             <Link to="/events" className="hover:text-primary-foreground">Events</Link>
             <Link to="/opportunities" className="hover:text-primary-foreground">Opportunities</Link>
+            <Link to="/leadership" className="hover:text-primary-foreground">Leadership</Link>
             <Link to="/about" className="hover:text-primary-foreground">About TEHSA</Link>
             <Link to="/auth" className="hover:text-primary-foreground">Join the association</Link>
           </div>

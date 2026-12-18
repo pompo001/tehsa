@@ -10,6 +10,7 @@ const navigation = [
   { to: "/", label: "Home" },
   { to: "/events", label: "Events" },
   { to: "/opportunities", label: "Opportunities" },
+  { to: "/leadership", label: "Leadership" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;

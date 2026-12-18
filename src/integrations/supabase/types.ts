@@ -128,6 +128,40 @@ export type Database = {
         }
         Relationships: []
       }
+      leaders: {
+        Row: {
+          active: boolean
+          created_at: string
+          full_name: string
+          id: string
+          photo_path: string
+          position: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          full_name: string
+          id?: string
+          photo_path: string
+          position: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          full_name?: string
+          id?: string
+          photo_path?: string
+          position?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       likes: {
         Row: {
           created_at: string

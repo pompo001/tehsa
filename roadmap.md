@@ -6,3 +6,8 @@
 - [ ] Set up verified-email-only first super-admin access and the TZS 5,000 fee banner.
 - [ ] Run authorization tests, independent review and desktop/phone checks.
 - [ ] Add payment number and instructions (waiting for owner).
+
+## Leadership page
+- [ ] Add public leadership page and navigation.
+- [ ] Add admin leader editing and photo uploads.
+- [ ] Check leadership access rules, tests and phone layout.

@@ -15,6 +15,13 @@
       "when": 1797513721235,
       "tag": "0001_complete_tehsa_access_and_reactions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797613864809,
+      "tag": "0002_add_tehsa_leadership",
+      "breakpoints": true
     }
   ]
 }

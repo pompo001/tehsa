@@ -76,3 +76,14 @@ export const getPublicOpportunities = createServerFn({ method: "GET" }).handler(
   if (error) throw new Error("Could not load opportunities");
   return data;
 });
+
+export const getPublicLeaders = createServerFn({ method: "GET" })
+ .inputValidator(z.object({page:z.number().int().min(1).max(100000)}))
+ .handler(async ({data}) => {
+  const client=publicClient();
+  const {data:leaders,error,count}=await client.from('leaders').select('id,full_name,position,photo_path',{count:'exact'}).eq('active',true).order('sort_order').order('id').range((data.page-1)*12,data.page*12-1);
+  if(error) throw new Error('Could not load leadership');
+  const photos=leaders.length?await client.storage.from('leadership').createSignedUrls(leaders.map(l=>l.photo_path),3600):null;
+  if(photos?.error) throw new Error('Could not load leadership photos');
+  return {leaders:leaders.map(l=>({...l,photoUrl:photos?.data?.find(p=>p.path===l.photo_path)?.signedUrl??null})),total:count??0};
+ });

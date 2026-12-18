@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { bannerSchema, postSchema, instagramSchema, commentSchema } from './tehsa';
+import { leaderSchema } from './leadership';
 import { requireAdmin, requireApproved } from './portal-access.server';
 
 export const reviewMember = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
@@ -23,7 +24,7 @@ export const saveInstagram = createServerFn({method:'POST'}).middleware([require
  .inputValidator(z.object({id:z.string().uuid().optional(),value:instagramSchema}))
  .handler(async({data,context})=>{ await requireAdmin(context.supabase,context.userId); const row={url:data.value.url,caption:data.value.caption||null,active:data.value.active}; const result=data.id?await context.supabase.from('instagram_posts').update(row).eq('id',data.id).select('id').single():await context.supabase.from('instagram_posts').insert(row).select('id').single(); if(result.error) throw new Error('Could not save the Instagram post'); return result.data; });
 export const deleteAdminItem = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
- .inputValidator(z.object({table:z.enum(['posts','banners','instagram_posts','comments']),id:z.string().uuid()}))
+ .inputValidator(z.object({table:z.enum(['posts','banners','instagram_posts','comments','leaders']),id:z.string().uuid()}))
  .handler(async({data,context})=>{ await requireAdmin(context.supabase,context.userId); const {error}=await context.supabase.from(data.table).delete().eq('id',data.id).select('id').single(); if(error) throw new Error('Could not delete this item'); return true; });
 export const setLike = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
  .inputValidator(z.object({postId:z.string().uuid(),liked:z.boolean()}))
@@ -35,3 +36,14 @@ export const addComment = createServerFn({method:'POST'}).middleware([requireSup
 export const deleteOwnComment = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
  .inputValidator(z.object({id:z.string().uuid()}))
  .handler(async({data,context})=>{ await requireApproved(context.supabase,context.userId); const {error}=await context.supabase.from('comments').delete().eq('id',data.id).eq('user_id',context.userId).select('id').single(); if(error) throw new Error('Could not delete your comment'); return true; });
+
+export const saveLeader = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+ .inputValidator(z.object({id:z.string().uuid().optional(),value:leaderSchema}))
+ .handler(async({data,context})=>{
+  await requireAdmin(context.supabase,context.userId);
+  const v=data.value;
+  const row={full_name:v.fullName,position:v.position,photo_path:v.photoPath,active:v.active,sort_order:v.sortOrder};
+  const result=data.id?await context.supabase.from('leaders').update(row).eq('id',data.id).select('id').single():await context.supabase.from('leaders').insert(row).select('id').single();
+  if(result.error) throw new Error('Could not save the leader');
+  return result.data;
+ });
