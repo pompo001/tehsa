@@ -5,7 +5,7 @@ import { useAuth } from "@/components/auth-provider";
 import { EmptyState, PageIntro, PublicPostCard } from "@/components/content";
 import { Button } from "@/components/ui/button";
 
-const portalQuery = queryOptions({ queryKey: ["member-portal"], queryFn: () => getPortalData() });
+const portalQuery = queryOptions({ queryKey: ["member-portal"], queryFn: () => getPortalData({ data: { page: 1 } }) });
 export const Route = createFileRoute("/_authenticated/portal")({
   loader: ({ context }) => context.queryClient.ensureQueryData(portalQuery),
   head: () => ({ meta: [
