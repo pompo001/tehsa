@@ -8,6 +8,6 @@
 - [ ] Add payment number and instructions (waiting for owner).
 
 ## Leadership page
-- [ ] Add public leadership page and navigation.
-- [ ] Add admin leader editing and photo uploads.
-- [ ] Check leadership access rules, tests and phone layout.
+- [x] Add public leadership page and navigation.
+- [x] Add admin leader editing and photo uploads.
+- [x] Check leadership access rules, tests and phone layout.
