@@ -11,3 +11,9 @@
 - [x] Add public leadership page and navigation.
 - [x] Add admin leader editing and photo uploads.
 - [x] Check leadership access rules, tests and phone layout.
+
+## Privacy and password recovery
+- [x] Add a public privacy policy and links from the footer and registration form.
+- [x] Add forgot-password requests and a public recovery-only new-password form.
+- [ ] Check recovery validation, request/success/error states and phone layout.
+- [ ] Verify email delivery with a real recovery email (requires an inbox the owner can access).

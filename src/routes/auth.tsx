@@ -73,6 +73,8 @@ function AuthPage() {
         <div className="grid gap-2"><Label htmlFor="password">Password</Label><Input id="password" name="password" type="password" autoComplete={register ? "new-password" : "current-password"} minLength={register ? 8 : 1} required /></div>
         <Button type="submit" size="lg" disabled={busy}>{busy ? "Please wait…" : register ? "Create account" : "Sign in"}</Button>
       </form>
+      {!register && <Link to="/forgot-password" className="mt-4 block text-center text-sm font-semibold text-sky underline underline-offset-4">Forgot password?</Link>}
+      {register && <p className="mt-4 text-sm leading-6 text-muted-foreground">Learn how we use your membership details in our <Link to="/privacy-policy" className="text-sky underline underline-offset-4">Privacy policy</Link>.</p>}
       <Button variant="ghost" className="mt-4 w-full" onClick={() => { setRegister(!register); setMessage(""); }}>{register ? "Already a member? Sign in" : "New to TEHSA? Create account"}</Button>
     </>}
     {message && <p className="mt-4 text-sm leading-6" role="status">{message}</p>}

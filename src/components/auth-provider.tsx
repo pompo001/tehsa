@@ -4,12 +4,14 @@ import { useRouter } from "@tanstack/react-router";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { AppRole, Profile } from "@/lib/tehsa";
+import { hasRecoveryHash } from "@/lib/password-recovery";
 
 type AuthContextValue = {
   session: Session | null;
   profile: Profile | null;
   roles: AppRole[];
   loading: boolean;
+  isPasswordRecovery: boolean;
   isApproved: boolean;
   isAdmin: boolean;
   isSuperAdmin: boolean;
@@ -24,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -38,22 +41,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    const recoveryRequested = hasRecoveryHash(window.location.hash);
     supabase.auth.getUser().then(async ({ data }) => {
       if (!active) return;
       if (data.user) {
         const { data: currentSession } = await supabase.auth.getSession();
         if (!active) return;
         setSession(currentSession.session);
+        if (recoveryRequested && currentSession.session) setIsPasswordRecovery(true);
         await loadMembership(data.user.id);
       }
       if (active) setLoading(false);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === "PASSWORD_RECOVERY" && nextSession) {
+        setIsPasswordRecovery(true);
+        setSession(nextSession);
+        setLoading(false);
+        return;
+      }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       window.setTimeout(async () => {
         if (!active) return;
         setSession(nextSession);
+        if (event === "SIGNED_OUT" || event === "USER_UPDATED") setIsPasswordRecovery(false);
         if (nextSession?.user) await loadMembership(nextSession.user.id);
         else {
           setProfile(null);
@@ -86,12 +98,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     roles,
     loading,
+    isPasswordRecovery,
     isApproved: profile?.status === "approved",
     isAdmin: profile?.status === "approved" && roles.some((role) => role === "admin" || role === "super_admin"),
     isSuperAdmin: roles.includes("super_admin"),
     refreshMembership,
     signOut,
-  }), [session, profile, roles, loading, refreshMembership, signOut]);
+  }), [session, profile, roles, loading, isPasswordRecovery, refreshMembership, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -19,6 +19,7 @@ export function SiteFooter() {
             <Link to="/opportunities" className="hover:text-primary-foreground">Opportunities</Link>
             <Link to="/leadership" className="hover:text-primary-foreground">Leadership</Link>
             <Link to="/about" className="hover:text-primary-foreground">About TEHSA</Link>
+            <Link to="/privacy-policy" className="hover:text-primary-foreground">Privacy policy</Link>
             <Link to="/auth" className="hover:text-primary-foreground">Join the association</Link>
           </div>
         </div>
